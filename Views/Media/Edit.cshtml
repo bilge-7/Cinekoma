@@ -1,0 +1,80 @@
+@model Cinekoma.Models.MediaItem
+@using Cinekoma.Models
+
+@{
+    ViewData["Title"] = "Edit Media";
+}
+
+<div class="container mt-4">
+    <h2>Edit Media</h2>
+    <p class="text-muted">Update the details for <strong>@Model.Title</strong>.</p>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <!-- Hidden ID field is required so the controller knows which item to update -->
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MediaType" class="form-label"></label>
+                    <select asp-for="MediaType" asp-items="Html.GetEnumSelectList<MediaType>()" class="form-select">
+                        <option value="">-- Select Type --</option>
+                    </select>
+                    <span asp-validation-for="MediaType" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ReleaseYear" class="form-label"></label>
+                    <input asp-for="ReleaseYear" class="form-control" type="number" />
+                    <span asp-validation-for="ReleaseYear" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="GenreId" class="form-label"></label>
+                    <select asp-for="GenreId" asp-items="ViewBag.GenreId" class="form-select">
+                        <option value="">-- Select Genre --</option>
+                    </select>
+                    <span asp-validation-for="GenreId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CreatorId" class="form-label"></label>
+                    <select asp-for="CreatorId" asp-items="ViewBag.CreatorId" class="form-select">
+                        <option value="">-- Select Creator --</option>
+                    </select>
+                    <span asp-validation-for="CreatorId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PosterUrl" class="form-label"></label>
+                    <input asp-for="PosterUrl" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="PosterUrl" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-warning">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Back to Catalog</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
