@@ -1,0 +1,45 @@
+@model Cinekoma.Models.MediaItem
+
+@{
+    ViewData["Title"] = "Delete Media";
+}
+
+<div class="container mt-4">
+    <h2 class="text-danger">Delete Media</h2>
+    <p class="lead">Are you sure you want to permanently delete <strong>@Model.Title</strong>?</p>
+    <hr />
+
+    <div class="card shadow-sm mb-4" style="max-width: 700px;">
+        <div class="row g-0">
+            <div class="col-md-4">
+                @if (!string.IsNullOrEmpty(Model.PosterUrl))
+                {
+                    <img src="@Model.PosterUrl" class="img-fluid rounded-start h-100" alt="@Model.Title" style="object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="bg-dark text-light d-flex align-items-center justify-content-center h-100 rounded-start" style="min-height: 200px;">
+                        <span class="text-muted">No Poster</span>
+                    </div>
+                }
+            </div>
+            <div class="col-md-8">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <span class="badge bg-primary">@Model.MediaType</span>
+                        <span class="badge bg-secondary">@Model.Genre?.Name</span>
+                    </div>
+                    <h5 class="card-title">@Model.Title (@Model.ReleaseYear)</h5>
+                    <p class="card-text text-muted small">Director / Studio: <strong>@Model.Creator?.Name</strong></p>
+                    <p class="card-text">@Model.Description</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
