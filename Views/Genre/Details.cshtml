@@ -1,0 +1,68 @@
+@model Cinekoma.Models.Genre
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2 class="card-title mb-2">@Model.Name</h2>
+                <p class="card-text text-muted">
+                    @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided for this genre." : Model.Description)
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-danger">Delete</a>
+                }
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back to Genres</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Titles in @Model.Name (@Model.MediaItems.Count)</h4>
+
+@if (!Model.MediaItems.Any())
+{
+    <div class="alert alert-light border">
+        There are no movies, series, or anime listed under this genre yet.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var media in Model.MediaItems.OrderByDescending(m => m.ReleaseYear))
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(media.PosterUrl))
+                    {
+                        <img src="@media.PosterUrl" class="card-img-top" alt="@media.Title" style="height: 280px; object-fit: cover;" />
+                    }
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-dark">@media.MediaType</span>
+                            <small class="text-muted">@media.ReleaseYear</small>
+                        </div>
+                        <h5 class="card-title">@media.Title</h5>
+                        @if (media.Creator != null)
+                        {
+                            <p class="card-subtitle mb-2 text-muted small">By @media.Creator.Name</p>
+                        }
+                        <p class="card-text small text-truncate">@media.Description</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a asp-controller="Media" asp-action="Details" asp-route-id="@media.Id" class="btn btn-sm btn-outline-dark w-100">
+                            View Title
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,47 @@
+@model Cinekoma.Models.Genre
+
+@{
+    ViewData["Title"] = "Delete Genre";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Delete Genre</h4>
+            </div>
+            <div class="card-body">
+                @if (Model.MediaItems.Any())
+                {
+                    <div class="alert alert-warning">
+                        <strong>Action Blocked:</strong> This genre is currently assigned to <strong>@Model.MediaItems.Count</strong> media item(s). You must reassign or delete those items before deleting this genre.
+                    </div>
+                }
+                else
+                {
+                    <p class="lead">Are you sure you want to delete this genre?</p>
+                }
+
+                <dl class="row mt-3">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Name</dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Description)</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+
+                    <dt class="col-sm-4">Linked Titles</dt>
+                    <dd class="col-sm-8">@Model.MediaItems.Count</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex justify-content-end gap-2 mt-4">
+                    <input type="hidden" asp-for="Id" />
+                    <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                    @if (!Model.MediaItems.Any())
+                    {
+                        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
