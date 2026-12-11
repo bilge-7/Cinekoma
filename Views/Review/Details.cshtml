@@ -1,0 +1,37 @@
+@model Cinekoma.Models.Review
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Review Details";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    bool canModify = User.IsInRole("Admin") || (currentUserId != null && Model.UserId == currentUserId);
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">@(Model.MediaItem?.Title ?? "Review Details")</h4>
+                <span class="badge bg-warning text-dark fs-6">@Model.Rating / 10</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    Posted by <strong>@(Model.User?.FullName ?? Model.User?.UserName ?? "Anonymous User")</strong> on @Model.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC
+                </p>
+
+                <p class="lead mb-4">@Model.Comment</p>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Back to Reviews</a>
+                    @if (canModify)
+                    {
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

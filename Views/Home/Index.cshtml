@@ -1,8 +1,177 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using Cinekoma.Models
+
+@{
+    ViewData["Title"] = "Home";
+    var featuredMedia = ViewBag.FeaturedMedia as List<MediaItem> ?? new List<MediaItem>();
+    var genres = ViewBag.Genres as List<Genre> ?? new List<Genre>();
+    var recentReviews = ViewBag.RecentReviews as List<Review> ?? new List<Review>();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Hero Section -->
+<div class="p-4 p-md-5 mb-5 rounded-3 bg-dark text-white shadow">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-warning text-dark mb-2">Movies · Series · Anime</span>
+            <h1 class="display-5 fw-bold">Welcome to Cinekoma</h1>
+            <p class="lead text-light opacity-75 mb-4">
+                Explore curated films, series, and anime, organize your watchlist, and share ratings and reviews with the community.
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-controller="Media" asp-action="Index" class="btn btn-warning fw-semibold px-4">Browse Catalog</a>
+                <a asp-controller="Review" asp-action="Index" class="btn btn-outline-light px-4">Community Reviews</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Review" asp-action="Create" class="btn btn-outline-warning px-4">+ Write a Review</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="row g-2 text-center">
+                <div class="col-4">
+                    <div class="p-3 rounded bg-secondary bg-opacity-25 border border-secondary">
+                        <div class="fs-3 fw-bold text-warning">@ViewBag.TotalMediaCount</div>
+                        <small class="text-light opacity-75">Titles</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded bg-secondary bg-opacity-25 border border-secondary">
+                        <div class="fs-3 fw-bold text-warning">@ViewBag.TotalGenreCount</div>
+                        <small class="text-light opacity-75">Genres</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded bg-secondary bg-opacity-25 border border-secondary">
+                        <div class="fs-3 fw-bold text-warning">@ViewBag.TotalReviewCount</div>
+                        <small class="text-light opacity-75">Reviews</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Titles -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Featured Titles</h3>
+        <a asp-controller="Media" asp-action="Index" class="btn btn-sm btn-outline-dark">View All</a>
+    </div>
+
+    @if (!featuredMedia.Any())
+    {
+        <div class="alert alert-light border">No titles available in the catalog yet.</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @foreach (var item in featuredMedia)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0">
+                        @if (!string.IsNullOrEmpty(item.PosterUrl))
+                        {
+                            <img src="@item.PosterUrl" class="card-img-top" alt="@item.Title" style="height: 290px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-dark text-light d-flex align-items-center justify-content-center" style="height: 290px;">
+                                <span class="text-muted">No Poster</span>
+                            </div>
+                        }
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-primary">@item.MediaType</span>
+                                @if (item.Reviews.Any())
+                                {
+                                    <span class="badge bg-warning text-dark">★ @item.Reviews.Average(r => r.Rating).ToString("0.0")</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-muted border">No ratings</span>
+                                }
+                            </div>
+                            <h5 class="card-title fw-bold mb-1">@item.Title</h5>
+                            <small class="text-muted mb-3">
+                                @(item.Genre?.Name ?? "General") · @item.ReleaseYear
+                            </small>
+                            <a asp-controller="Media" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-dark mt-auto">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Browse by Genre -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Browse by Genre</h3>
+        <a asp-controller="Genre" asp-action="Index" class="btn btn-sm btn-outline-dark">All Genres</a>
+    </div>
+
+    @if (!genres.Any())
+    {
+        <div class="alert alert-light border">No genres found.</div>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var genre in genres)
+            {
+                <a asp-controller="Genre" asp-action="Details" asp-route-id="@genre.Id" class="btn btn-outline-dark rounded-pill px-3 py-2">
+                    @genre.Name
+                    <span class="badge bg-secondary ms-1">@genre.MediaItems.Count</span>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+<!-- Latest Community Reviews -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Latest Community Reviews</h3>
+        <a asp-controller="Review" asp-action="Index" class="btn btn-sm btn-outline-dark">All Reviews</a>
+    </div>
+
+    @if (!recentReviews.Any())
+    {
+        <div class="alert alert-light border">
+            No reviews yet. Be the first to share your thoughts on a title!
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var review in recentReviews)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title fw-bold mb-0">
+                                    <a asp-controller="Media" asp-action="Details" asp-route-id="@review.MediaItemId" class="text-decoration-none text-dark">
+                                        @(review.MediaItem?.Title ?? "Unknown Title")
+                                    </a>
+                                </h6>
+                                <span class="badge bg-warning text-dark">@review.Rating / 10</span>
+                            </div>
+                            <p class="card-text text-muted small mt-2 mb-3">
+                                @(review.Comment.Length > 140 ? review.Comment.Substring(0, 140) + "..." : review.Comment)
+                            </p>
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                <small class="text-muted fw-semibold">
+                                    @(review.User?.FullName ?? review.User?.UserName ?? "Member")
+                                </small>
+                                <small class="text-muted">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </div>

@@ -1,0 +1,73 @@
+@model IEnumerable<Cinekoma.Models.Review>
+
+@{
+    ViewData["Title"] = "My Reviews";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="mb-0">My Reviews (@Model.Count())</h2>
+            @if (Model.Any())
+            {
+                <span class="badge bg-secondary fs-6">
+                    Avg Given: @Model.Average(r => r.Rating).ToString("0.0") / 10
+                </span>
+            }
+        </div>
+        <p class="text-muted mb-0 mt-1">All ratings and reviews you have posted on Cinekoma.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">All Reviews</a>
+        <a asp-action="Create" class="btn btn-dark">+ Write a Review</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border">
+        You haven't written any reviews yet.
+        <a asp-controller="Media" asp-action="Index" class="alert-link">Browse the catalog</a> to rate a movie, series, or anime!
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 g-3">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="card-title mb-1">
+                                    <a asp-controller="Media" asp-action="Details" asp-route-id="@item.MediaItemId" class="text-decoration-none text-dark">
+                                        @(item.MediaItem?.Title ?? "Unknown Title")
+                                    </a>
+                                </h5>
+                                <small class="text-muted">Posted on @item.CreatedAt.ToString("dd MMM yyyy")</small>
+                            </div>
+                            <span class="badge bg-warning text-dark fs-6">@item.Rating / 10</span>
+                        </div>
+
+                        <p class="card-text mt-2 mb-3">@item.Comment</p>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark">Details</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
