@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Cinekoma.Models;
 
 namespace Cinekoma.Data
@@ -25,20 +26,55 @@ namespace Cinekoma.Data
                 new Genre { Name = "Thriller", Description = "Tense, fast-paced plots filled with mystery, twists, and high stakes." }
             };
 
-            var existingNames = context.Genres
-                .Select(g => g.Name.ToLower())
-                .ToHashSet();
-
-            var missingGenres = defaultGenres
-                .Where(g => !existingNames.Contains(g.Name.ToLower()))
+            // 1. Aynı isimde birden fazla kayıt varsa içinde medya olanı tutup boş kopyaları temizle
+            var existingGenres = context.Genres
+                .Include(g => g.MediaItems)
                 .ToList();
 
-            if (missingGenres.Any())
+            var duplicateGroups = existingGenres
+                .GroupBy(g => g.Name.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Where(grp => grp.Count() > 1);
+
+            foreach (var group in duplicateGroups)
             {
-                context.Genres.AddRange(missingGenres);
-                context.SaveChanges();
+                var keep = group
+                    .OrderByDescending(g => g.MediaItems.Count)
+                    .ThenBy(g => g.Id)
+                    .First();
+
+                var duplicatesToRemove = group
+                    .Where(g => g.Id != keep.Id && !g.MediaItems.Any())
+                    .ToList();
+
+                if (duplicatesToRemove.Any())
+                {
+                    context.Genres.RemoveRange(duplicatesToRemove);
+                }
             }
+
+            context.SaveChanges();
+
+            // 2. Eksik türleri ekle, mevcut olup açıklaması boş olanların açıklamasını doldur
+            var currentGenres = context.Genres.ToList();
+
+            foreach (var item in defaultGenres)
+            {
+                var existing = currentGenres.FirstOrDefault(g =>
+                    string.Equals(g.Name.Trim(), item.Name, StringComparison.OrdinalIgnoreCase));
+
+                if (existing == null)
+                {
+                    context.Genres.Add(item);
+                }
+                else if (string.IsNullOrWhiteSpace(existing.Description))
+                {
+                    existing.Description = item.Description;
+                }
+            }
+
+            context.SaveChanges();
         }
     }
 }
+
 

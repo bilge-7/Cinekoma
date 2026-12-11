@@ -15,6 +15,7 @@ namespace Cinekoma.Controllers
             _context = context;
         }
 
+        // GET: /Genre
         public async Task<IActionResult> Index()
         {
             var genres = await _context.Genres
@@ -41,7 +42,6 @@ namespace Cinekoma.Controllers
             return View(genre);
         }
 
-        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             return View();
@@ -49,16 +49,20 @@ namespace Cinekoma.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
+        
         public async Task<IActionResult> Create([Bind("Name,Description")] Genre genre)
         {
-            // Prevent duplicate genre names (case-insensitive)
-            bool exists = await _context.Genres
-                .AnyAsync(g => g.Name.ToLower() == genre.Name.Trim().ToLower());
-
-            if (exists)
+           
+            if (!string.IsNullOrWhiteSpace(genre.Name))
             {
-                ModelState.AddModelError("Name", "This genre already exists.");
+                var existingNames = await _context.Genres.Select(g => g.Name).ToListAsync();
+                bool exists = existingNames.Any(name =>
+                    string.Equals(name.Trim(), genre.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (exists)
+                {
+                    ModelState.AddModelError("Name", "This genre already exists.");
+                }
             }
 
             if (ModelState.IsValid)
@@ -76,7 +80,6 @@ namespace Cinekoma.Controllers
             return View(genre);
         }
 
-        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -91,18 +94,25 @@ namespace Cinekoma.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
+
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description")] Genre genre)
         {
             if (id != genre.Id)
                 return NotFound();
 
-            bool exists = await _context.Genres
-                .AnyAsync(g => g.Id != id && g.Name.ToLower() == genre.Name.Trim().ToLower());
-
-            if (exists)
+            if (!string.IsNullOrWhiteSpace(genre.Name))
             {
-                ModelState.AddModelError("Name", "Another genre with this name already exists.");
+                var existingGenres = await _context.Genres
+                    .Where(g => g.Id != id)
+                    .Select(g => g.Name)
+                    .ToListAsync();
+                bool exists = existingGenres.Any(name =>
+                    string.Equals(name.Trim(), genre.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (exists)
+                {
+                    ModelState.AddModelError("Name", "Another genre with this name already exists.");
+                }
             }
 
             if (ModelState.IsValid)
@@ -129,7 +139,6 @@ namespace Cinekoma.Controllers
             return View(genre);
         }
 
-        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -147,7 +156,6 @@ namespace Cinekoma.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var genre = await _context.Genres
