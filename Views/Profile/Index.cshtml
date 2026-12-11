@@ -1,76 +1,145 @@
+
 @model Cinekoma.Models.AppUser
 @using Cinekoma.Models
 
 @{
     ViewData["Title"] = "My Profile";
-    var watchlist = ViewBag.Watchlist as List<WatchlistItem> ?? new List<WatchlistItem>();
+
+    var watched = ViewBag.Watchlist as List<WatchlistItem>
+                  ?? new List<WatchlistItem>();
 }
 
 <div class="container mt-5">
-    <!-- Profil Bilgileri Kartı -->
+
+    <!-- Profile Information -->
     <div class="card shadow-sm mb-5">
-        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <div class="card-header bg-dark text-white d-flex
+                    justify-content-between align-items-center">
+
             <h4 class="mb-0">My Profile</h4>
-            <span class="badge bg-warning text-dark">Member</span>
+
+            <span class="badge bg-warning text-dark">
+                Member
+            </span>
         </div>
+
         <div class="card-body">
-            <h4 class="card-title mb-2">@(Model.FullName ?? Model.UserName)</h4>
+            <h4 class="card-title mb-2">
+                @(Model.FullName ?? Model.UserName)
+            </h4>
+
             <p class="text-muted mb-4">
                 <strong>Email:</strong> @Model.Email
             </p>
 
             <div class="d-flex gap-2">
-                <a asp-controller="Media" asp-action="Index" class="btn btn-primary">
+                <a asp-controller="Media"
+                   asp-action="Index"
+                   class="btn btn-primary">
                     Browse Catalog
                 </a>
-                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-outline-danger">Logout</button>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    <button type="submit"
+                            class="btn btn-outline-danger">
+                        Logout
+                    </button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Kullanıcının Eklediği Film / Dizi / Animeler -->
-    <h3 class="mb-3">My List (@watchlist.Count)</h3>
+    <!-- Watched Media -->
+    <h3 class="mb-3">Watched (@watched.Count)</h3>
+
+    <p class="text-muted">
+        Movies, series, and anime you have finished watching.
+    </p>
+
     <hr />
 
-    @if (!watchlist.Any())
+    @if (!watched.Any())
     {
         <div class="alert alert-light border text-center py-4">
-            <p class="mb-2 text-muted">You haven't added any films, series, or anime to your profile yet.</p>
-            <a asp-controller="Media" asp-action="Index" class="btn btn-sm btn-primary">Explore Catalog</a>
+            <p class="text-muted mb-3">
+                You haven't marked any media as watched yet.
+            </p>
+
+            <a asp-controller="Media"
+               asp-action="Index"
+               class="btn btn-sm btn-primary">
+                Explore Catalog
+            </a>
         </div>
     }
     else
     {
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
-            @foreach (var entry in watchlist)
+        <div class="row row-cols-1 row-cols-sm-2
+                    row-cols-md-4 g-4">
+
+            @foreach (var entry in watched)
             {
                 <div class="col">
                     <div class="card h-100 shadow-sm">
-                        @if (!string.IsNullOrEmpty(entry.MediaItem?.PosterUrl))
+
+                        @if (!string.IsNullOrEmpty(
+                            entry.MediaItem?.PosterUrl))
                         {
-                            <img src="@entry.MediaItem.PosterUrl" class="card-img-top" alt="@entry.MediaItem.Title" style="height: 280px; object-fit: cover;" />
+                            <img src="@entry.MediaItem.PosterUrl"
+                                 class="card-img-top"
+                                 alt="@entry.MediaItem.Title"
+                                 style="height: 280px;
+                                        object-fit: cover;" />
                         }
                         else
                         {
-                            <div class="bg-dark text-light d-flex align-items-center justify-content-center" style="height: 280px;">
-                                <span class="text-muted">No Poster</span>
+                            <div class="bg-dark text-light d-flex
+                                        align-items-center
+                                        justify-content-center"
+                                 style="height: 280px;">
+                                No Poster
                             </div>
                         }
-                        <div class="card-body d-flex flex-column">
-                            <span class="badge bg-primary align-self-start mb-2">@entry.MediaItem?.MediaType</span>
-                            <h6 class="card-title">@entry.MediaItem?.Title</h6>
-                            <p class="text-muted small mb-3">@entry.MediaItem?.ReleaseYear</p>
 
-                            <div class="mt-auto d-flex justify-content-between gap-2">
-                                <a asp-controller="Media" asp-action="Details" asp-route-id="@entry.MediaItemId" class="btn btn-sm btn-outline-secondary w-50">
+                        <div class="card-body d-flex flex-column">
+
+                            <h6 class="card-title">
+                                @entry.MediaItem?.Title
+                            </h6>
+
+                            <p class="text-muted small mb-3">
+                                @entry.MediaItem?.ReleaseYear
+                            </p>
+
+                            <div class="mt-auto d-flex gap-2">
+
+                                <a asp-controller="Media"
+                                   asp-action="Details"
+                                   asp-route-id="@entry.MediaItemId"
+                                   class="btn btn-sm
+                                          btn-outline-secondary w-50">
                                     Details
                                 </a>
-                                <form asp-controller="Profile" asp-action="RemoveFromWatchlist" method="post" class="w-50">
-                                    <input type="hidden" name="id" value="@entry.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Remove</button>
+
+                                <form asp-controller="Profile"
+                                      asp-action="RemoveFromWatchlist"
+                                      method="post"
+                                      class="w-50">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@entry.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm
+                                                   btn-outline-danger w-100">
+                                        Remove
+                                    </button>
                                 </form>
+
                             </div>
                         </div>
                     </div>

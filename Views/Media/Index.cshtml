@@ -1,25 +1,49 @@
 @model IEnumerable<Cinekoma.Models.MediaItem>
+@using System.Collections.Generic
 
 @{
     ViewData["Title"] = "Media Catalog";
+
+    var watchedIds = ViewBag.WatchedIds as HashSet<int>
+                     ?? new HashSet<int>();
+
+    var myListIds = ViewBag.MyListIds as HashSet<int>
+                    ?? new HashSet<int>();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h1 class="mb-0">Cinekoma Media Catalog</h1>
-        <p class="text-muted mb-0">Explore movies, series, and anime</p>
+        <p class="text-muted mb-0">
+            Explore movies, series, and anime
+        </p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">+ Add New Media</a>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Add New Media
+    </a>
 </div>
 
 <!-- Search Bar -->
 <form asp-action="Index" method="get" class="mb-4">
     <div class="input-group">
-        <input type="text" name="searchString" value="@ViewBag.CurrentSearch" class="form-control" placeholder="Search by title (e.g. Frieren, Breaking Bad, Interstellar)..." />
-        <button type="submit" class="btn btn-dark">Search</button>
+
+        <input type="text"
+               name="searchString"
+               value="@ViewBag.CurrentSearch"
+               class="form-control"
+               placeholder="Search by title (e.g. Frieren, Breaking Bad, Interstellar)..." />
+
+        <button type="submit" class="btn btn-dark">
+            Search
+        </button>
+
         @if (!string.IsNullOrEmpty(ViewBag.CurrentSearch as string))
         {
-            <a asp-action="Index" class="btn btn-outline-danger">Clear</a>
+            <a asp-action="Index"
+               class="btn btn-outline-danger">
+                Clear
+            </a>
         }
     </div>
 </form>
@@ -27,49 +51,141 @@
 @if (!Model.Any())
 {
     <div class="alert alert-info">
-        No media items found in the catalog yet. Click <strong>+ Add New Media</strong> to add one!
+        No media items found in the catalog yet.
+        Click <strong>+ Add New Media</strong> to add one!
     </div>
 }
 else
 {
     <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+
         @foreach (var item in Model)
         {
             <div class="col">
                 <div class="card h-100 shadow-sm">
+
+                    <!-- Poster -->
                     @if (!string.IsNullOrEmpty(item.PosterUrl))
                     {
-                        <img src="@item.PosterUrl" class="card-img-top" alt="@item.Title" style="height: 320px; object-fit: cover;" />
+                        <img src="@item.PosterUrl"
+                             class="card-img-top"
+                             alt="@item.Title"
+                             style="height: 320px; object-fit: cover;" />
                     }
                     else
                     {
-                        <div class="bg-dark text-light d-flex align-items-center justify-content-center" style="height: 320px;">
-                            <span class="text-muted">No Poster</span>
+                        <div class="bg-dark text-light d-flex align-items-center justify-content-center"
+                             style="height: 320px;">
+                            <span>No Poster</span>
                         </div>
                     }
 
+                    <!-- Media Information -->
                     <div class="card-body d-flex flex-column">
+
                         <div class="mb-2">
-                            <span class="badge bg-primary">@item.MediaType</span>
-                            <span class="badge bg-secondary">@item.Genre?.Name</span>
+                            <span class="badge bg-primary">
+                                @item.MediaType
+                            </span>
+
+                            <span class="badge bg-secondary">
+                                @item.Genre?.Name
+                            </span>
                         </div>
+
                         <h5 class="card-title">@item.Title</h5>
-                        <p class="card-text text-muted small mb-1">@item.ReleaseYear &bull; @item.Creator?.Name</p>
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-{
-    <form asp-controller="Profile" asp-action="AddToWatchlist" method="post" class="d-inline">
-        <input type="hidden" name="mediaItemId" value="@item.Id" />
-        <button type="submit" class="btn btn-sm btn-success">+ My List</button>
-    </form>
-}
+
+                        <p class="card-text text-muted small mb-1">
+                            @item.ReleaseYear &bull; @item.Creator?.Name
+                        </p>
+
+                        <!-- Watchlist Buttons -->
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+
+                                @if (watchedIds.Contains(item.Id))
+                                {
+                                    <button type="button"
+                                            class="btn btn-secondary btn-sm"
+                                            style="font-size: 10px; padding: 3px 5px; white-space: nowrap;"
+                                            disabled>
+                                        Already Watched
+                                    </button>
+                                }
+                                else
+                                {
+                                    <!-- Mark as Watched -->
+                                    <form asp-controller="Profile"
+                                          asp-action="AddToWatchlist"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="mediaItemId"
+                                               value="@item.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-success"
+                                                style="font-size: 10px; padding: 3px 5px; white-space: nowrap;">
+                                            Mark as Watched
+                                        </button>
+                                    </form>
+
+                                    @if (myListIds.Contains(item.Id))
+                                    {
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                style="font-size: 10px; padding: 3px 5px; white-space: nowrap;"
+                                                disabled>
+                                            Already in My List
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <!-- Add to My List -->
+                                        <form asp-controller="Watchlist"
+                                              asp-action="Add"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="mediaItemId"
+                                                   value="@item.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-primary btn-sm"
+                                                    style="font-size: 10px; padding: 3px 5px; white-space: nowrap;">
+                                                + My List
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+                        }
                     </div>
 
+                    <!-- Action Buttons -->
                     <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
+
+                        <a asp-action="Details"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-outline-primary">
+                            Details
+                        </a>
+
                         <div>
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Edit</a>
-                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            <a asp-action="Edit"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-outline-warning">
+                                Edit
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </a>
                         </div>
+
                     </div>
                 </div>
             </div>
