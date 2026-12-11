@@ -3,50 +3,162 @@
 
 @{
     ViewData["Title"] = Model.Title;
+
     var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     bool isAdmin = User.IsInRole("Admin");
-    bool hasReviewed = currentUserId != null && Model.Reviews.Any(r => r.UserId == currentUserId);
+
+    bool hasReviewed = currentUserId != null &&
+        Model.Reviews.Any(r => r.UserId == currentUserId);
 }
 
 <div class="container mt-4">
     <div class="row">
+
         <!-- Left Column: Poster -->
         <div class="col-md-4 mb-4">
+
             @if (!string.IsNullOrEmpty(Model.PosterUrl))
             {
-                <img src="@Model.PosterUrl" alt="@Model.Title" class="img-fluid rounded shadow w-100" style="max-height: 500px; object-fit: cover;" />
+                <img src="@Model.PosterUrl"
+                     alt="@Model.Title"
+                     class="img-fluid rounded shadow w-100"
+                     style="max-height: 500px; object-fit: cover;" />
             }
             else
             {
-                <div class="bg-dark text-light d-flex align-items-center justify-content-center rounded shadow" style="height: 450px;">
-                    <span class="text-muted fs-5">No Poster Available</span>
+                <div class="bg-dark text-light d-flex align-items-center justify-content-center rounded shadow"
+                     style="height: 450px;">
+
+                    <span class="text-muted fs-5">
+                        No Poster Available
+                    </span>
                 </div>
             }
+
         </div>
 
         <!-- Right Column: Media Info -->
         <div class="col-md-8">
+
             <div class="mb-2">
-                <span class="badge bg-primary fs-6">@Model.MediaType</span>
-                <span class="badge bg-secondary fs-6">@Model.Genre?.Name</span>
-                <span class="badge bg-dark fs-6">@Model.ReleaseYear</span>
+                <span class="badge bg-primary fs-6">
+                    @Model.MediaType
+                </span>
+
+                <span class="badge bg-secondary fs-6">
+                    @Model.Genre?.Name
+                </span>
+
+                <span class="badge bg-dark fs-6">
+                    @Model.ReleaseYear
+                </span>
             </div>
 
-            <h1 class="display-5 fw-bold">@Model.Title</h1>
+            <h1 class="display-5 fw-bold">
+                @Model.Title
+            </h1>
+
             <p class="text-muted fs-5 mb-4">
-                Director / Studio: <strong>@Model.Creator?.Name</strong>
+                Director / Studio:
+                <strong>@Model.Creator?.Name</strong>
             </p>
 
             <h5>Overview</h5>
-            <p class="lead fs-6">@Model.Description</p>
+
+            <p class="lead fs-6">
+                @Model.Description
+            </p>
+
+            <!-- Watched and Watchlist Buttons -->
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="d-flex gap-2 flex-wrap mt-3">
+
+                    @if (ViewBag.IsWatched == true)
+                    {
+                        <!-- Already Watched -->
+                        <button type="button"
+                                class="btn btn-secondary"
+                                disabled>
+                            Already Watched
+                        </button>
+                    }
+                    else
+                    {
+                        <!-- Mark as Watched -->
+                        <form asp-controller="Profile"
+                              asp-action="AddToWatchlist"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="mediaItemId"
+                                   value="@Model.Id" />
+
+                            <button type="submit"
+                                    class="btn btn-success">
+                                Mark as Watched
+                            </button>
+                        </form>
+
+                        @if (ViewBag.IsInMyList == true)
+                        {
+                            <!-- Already in My List -->
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    disabled>
+                                Already in My List
+                            </button>
+                        }
+                        else
+                        {
+                            <!-- Add to My List -->
+                            <form asp-controller="Watchlist"
+                                  asp-action="Add"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="mediaItemId"
+                                       value="@Model.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    + My List
+                                </button>
+                            </form>
+                        }
+                    }
+
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Account"
+                   asp-action="Login"
+                   class="btn btn-outline-primary mt-3">
+                    Login to Add to My List
+                </a>
+            }
 
             <!-- Action Buttons -->
             <div class="mt-4 d-flex gap-2 flex-wrap">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
-                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
-                <a asp-action="Index" class="btn btn-outline-secondary">Back to Catalog</a>
 
-                @* NOTE: Teammate's "Add to Watchlist" button will be placed here after merge *@
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-warning">
+                    Edit
+                </a>
+
+                <a asp-action="Delete"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-danger">
+                    Delete
+                </a>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to Catalog
+                </a>
+
             </div>
         </div>
     </div>
@@ -56,89 +168,195 @@
     <!-- Reviews Section -->
     <div class="row">
         <div class="col-12">
+
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
+
                     @TempData["SuccessMessage"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
                 </div>
             }
 
+            <!-- Reviews Header -->
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
                 <div class="d-flex align-items-center gap-2">
-                    <h3 class="mb-0">User Reviews (@Model.Reviews.Count)</h3>
+
+                    <h3 class="mb-0">
+                        User Reviews (@Model.Reviews.Count)
+                    </h3>
+
                     @if (Model.Reviews.Any())
                     {
                         <span class="badge bg-dark fs-6">
-                            Avg: @Model.Reviews.Average(r => r.Rating).ToString("0.0") / 10
+                            Avg:
+                            @Model.Reviews.Average(r => r.Rating).ToString("0.0")
+                            / 10
                         </span>
                     }
+
                 </div>
 
                 @if (User.Identity?.IsAuthenticated != true)
                 {
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark btn-sm">
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="btn btn-outline-dark btn-sm">
                         Log in to Write a Review
                     </a>
                 }
+
             </div>
 
+            <!-- Write Review -->
             @if (User.Identity?.IsAuthenticated == true && !hasReviewed)
             {
                 <div class="card shadow-sm mb-4 border-0 bg-light">
                     <div class="card-body">
-                        <h5 class="card-title mb-3">Write a Review for @Model.Title</h5>
-                        <form asp-controller="Review" asp-action="Create" method="post">
-                            <input type="hidden" name="MediaItemId" value="@Model.Id" />
-                            <input type="hidden" name="returnToMedia" value="true" />
+
+                        <h5 class="card-title mb-3">
+                            Write a Review for @Model.Title
+                        </h5>
+
+                        <form asp-controller="Review"
+                              asp-action="Create"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="MediaItemId"
+                                   value="@Model.Id" />
+
+                            <input type="hidden"
+                                   name="returnToMedia"
+                                   value="true" />
 
                             <div class="row g-3">
+
+                                <!-- Rating -->
                                 <div class="col-md-3">
-                                    <label for="Rating" class="form-label fw-semibold">Rating (1-10)</label>
-                                    <input type="number" id="Rating" name="Rating" min="1" max="10" required class="form-control" placeholder="e.g. 9" />
+
+                                    <label for="Rating"
+                                           class="form-label fw-semibold">
+                                        Rating (1-10)
+                                    </label>
+
+                                    <input type="number"
+                                           id="Rating"
+                                           name="Rating"
+                                           min="1"
+                                           max="10"
+                                           required
+                                           class="form-control"
+                                           placeholder="e.g. 9" />
+
                                 </div>
+
+                                <!-- Comment -->
                                 <div class="col-md-9">
-                                    <label for="Comment" class="form-label fw-semibold">Comment</label>
-                                    <textarea id="Comment" name="Comment" rows="2" maxlength="1000" required class="form-control" placeholder="Share your thoughts about this title..."></textarea>
+
+                                    <label for="Comment"
+                                           class="form-label fw-semibold">
+                                        Comment
+                                    </label>
+
+                                    <textarea id="Comment"
+                                              name="Comment"
+                                              rows="2"
+                                              maxlength="1000"
+                                              required
+                                              class="form-control"
+                                              placeholder="Share your thoughts about this title..."></textarea>
+
                                 </div>
                             </div>
 
                             <div class="d-flex justify-content-end mt-3">
-                                <button type="submit" class="btn btn-dark">Post Review</button>
+
+                                <button type="submit"
+                                        class="btn btn-dark">
+                                    Post Review
+                                </button>
+
                             </div>
                         </form>
                     </div>
                 </div>
             }
 
+            <!-- Display Reviews -->
             @if (!Model.Reviews.Any())
             {
                 <div class="alert alert-light border">
-                    No reviews yet for <strong>@Model.Title</strong>. Be the first to share your thoughts!
+
+                    No reviews yet for
+                    <strong>@Model.Title</strong>.
+                    Be the first to share your thoughts!
+
                 </div>
             }
             else
             {
                 <div class="list-group">
+
                     @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
                     {
-                        bool canModify = isAdmin || (currentUserId != null && review.UserId == currentUserId);
+                        bool canModify = isAdmin ||
+                            (currentUserId != null &&
+                             review.UserId == currentUserId);
 
                         <div class="list-group-item list-group-item-action mb-2 rounded border shadow-sm">
+
                             <div class="d-flex w-100 justify-content-between align-items-center">
+
                                 <h6 class="mb-1 fw-bold">
-                                    @(review.User?.FullName ?? review.User?.UserName ?? "Anonymous User")
+                                    @(review.User?.FullName ??
+                                      review.User?.UserName ??
+                                      "Anonymous User")
                                 </h6>
-                                <span class="badge bg-warning text-dark fs-6">@review.Rating / 10</span>
+
+                                <span class="badge bg-warning text-dark fs-6">
+                                    @review.Rating / 10
+                                </span>
+
                             </div>
-                            <p class="mb-2 mt-2">@review.Comment</p>
+
+                            <p class="mb-2 mt-2">
+                                @review.Comment
+                            </p>
+
                             <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-muted">@review.CreatedAt.ToString("MMM dd, yyyy")</small>
+
+                                <small class="text-muted">
+                                    @review.CreatedAt.ToString("MMM dd, yyyy")
+                                </small>
+
                                 @if (canModify)
                                 {
                                     <div class="d-flex gap-2">
-                                        <a asp-controller="Review" asp-action="Edit" asp-route-id="@review.Id" asp-route-returnToMedia="true" class="btn btn-sm btn-outline-primary">Edit</a>
-                                        <a asp-controller="Review" asp-action="Delete" asp-route-id="@review.Id" asp-route-returnToMedia="true" class="btn btn-sm btn-outline-danger">Delete</a>
+
+                                        <a asp-controller="Review"
+                                           asp-action="Edit"
+                                           asp-route-id="@review.Id"
+                                           asp-route-returnToMedia="true"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+
+                                        <a asp-controller="Review"
+                                           asp-action="Delete"
+                                           asp-route-id="@review.Id"
+                                           asp-route-returnToMedia="true"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </a>
+
                                     </div>
                                 }
                             </div>
@@ -146,6 +364,7 @@
                     }
                 </div>
             }
+
         </div>
     </div>
 </div>
