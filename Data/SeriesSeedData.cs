@@ -93,7 +93,7 @@ namespace Cinekoma.Data
                     "A group of vigilantes fights against corrupt superheroes."
                 ),
                 (
-                    "Sherlock", 2010, "Drama",
+                    "Sherlock", 2010, "Crime",
                     "Steven Moffat and Mark Gatiss",
                     "A modern detective solves mysterious crimes in London."
                 ),

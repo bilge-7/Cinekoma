@@ -35,6 +35,13 @@ builder.Services.ConfigureApplicationCookie(options =>
 var app = builder.Build();
 
 
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    GenreSeeder.Seed(context);
+}
+
+
 // Seed initial Anime & Film data
 using (var scope = app.Services.CreateScope())
 {
@@ -43,12 +50,6 @@ using (var scope = app.Services.CreateScope())
     await SeriesSeedData.InitializeAsync(context);
 }
 
-
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    GenreSeeder.Seed(context);
-}
 
 
 
