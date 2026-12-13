@@ -1,0 +1,73 @@
+ Cinekoma-REPORT
+
+ 1. Project Overview
+
+Cinekoma is a web application developed using ASP.NET Core MVC that allows users to discover, track and review movies, TV series and anime.
+The application provides a media catalog where users can search for content, view detailed information, create personal watchlists, mark completed titles, and share ratings and reviews.
+
+The main objective of this project is to demonstrate the practical implementation of MVC architecture, ORM , relational database management, CRUD operations, authentication and data validation.
+
+ 2. Technologies and MVC Architecture
+
+The project was developed using C#, ASP.NET Core MVC , Entity Framework Core, SQLite, ASP.NET Core Identity, Razor Views, HTML, CSS and Bootstrap.
+The application follows the Model-View-Controller architectural pattern:
+
+The project includes eight main controllers:
+
+ Controller  Main Functionality 
+
+ HomeController - Home page and general application information 
+ AccountController - User registration, login, logout, and access-denied page 
+ MediaController - Media catalog, search, details, and CRUD operations 
+ GenreController - Genre management and CRUD operations 
+ CreatorController - Creator and studio management 
+ ReviewController - User ratings, reviews, and CRUD operations 
+ ProfileController - User profile and completed media tracking 
+ WatchlistController - Personal watchlist management 
+
+Each controller communicates with the relevant models and views, separating business logic from user interface components.
+
+ 3. Database Design and ORM
+
+The application uses SQLite as its relational database and Entity Framework Core for ORM operations.
+
+The main entities are AppUser, MediaItem, Genre, Creator, Review, WatchlistItem and CustomList.
+
+Relationships between entities are established using primary keys, foreign keys and navigation properties.
+
+The CustomList entity also defines a structure for user-created media collections.
+
+Entity Framework Core is used to retrieve and modify data through LINQ queries, database context operations and migrations. Initial data is populated through seeder classes for media, genres and reviews.
+
+4. Application Functionalities
+
+-Media Catalog and CRUD: Users can browse movies, series and anime, search by title and view descriptions, genres, release years and creators. 
+The application implements Create, Read, Update and Delete operations for media, genre and creator records.
+
+-Authentication: ASP.NET Core Identity manages user registration, login and logout. Registered users can access personal features such as their profiles, watchlists and reviews.
+
+-Watched and Watchlist: Users can mark completed titles using Mark as Watched or save titles for later using + My List. 
+Completed titles appear in the profile's Watched section, while planned titles are organized into Films, Series and Anime categories in My Watchlist. 
+The application checks existing records to avoid duplicate entries and supports removing items from personal lists.
+
+-Reviews and Ratings: Authenticated users can rate content from 1 to 10 and submit written reviews. Reviews can be viewed alongside media details. 
+Users can edit or delete their own reviews and average ratings are calculated from stored review records.
+
+5. Validation and Database Operations
+
+The project uses data annotations such as Required, StringLength and Range to validate input. 
+Entity Framework Core methods such as Add, Update, Remove, ToListAsync and SaveChangesAsync are used for database operations.
+
+Authentication attributes protect personal features and anti-forgery tokens are used in data-modifying form submissions. 
+These mechanisms support data consistency and safer user interactions.
+
+ 6. Conclusion
+
+Cinekoma demonstrates the integration of MVC architecture, relational database modeling, Entity Framework Core, authentication, validation 
+and CRUD functionality in a complete web application. The project provides a practical example of implementing web programming concepts through 
+an interactive movie, series and anime tracking platform.
+
+Team Members
+Şeyma Ören B251202400
+Bilge Arslantaş B251202001
+Beyzanur Kacır B241202044

@@ -228,21 +228,25 @@ namespace Cinekoma.Data
             var creators = await context.Creators.ToListAsync();
 
            
-            var existingTitles = await context.MediaItems
-                .Where(m => m.MediaType == MediaType.Series)
-                .Select(m => m.Title)
-                .ToListAsync();
+            var existingSeries = await context.MediaItems
+            .Where(m => m.MediaType == MediaType.Series)
+            .ToListAsync();
 
            
             foreach (var item in series)
-            {
-                
-                if (existingTitles.Any(t =>
-                    t.Equals(item.Title, StringComparison.OrdinalIgnoreCase)))
-                {
-                    continue;
-                }
+{
+           var existing = existingSeries.FirstOrDefault(m =>
+            m.Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase));
 
+            if (existing != null)
+            {
+                if (string.IsNullOrWhiteSpace(existing.PosterUrl))
+                {
+                  existing.PosterUrl = item.PosterUrl;
+               }
+
+            continue; 
+            }
                 
                 var genre = genres.First(g =>
                     g.Name.Equals(item.Genre, StringComparison.OrdinalIgnoreCase));
