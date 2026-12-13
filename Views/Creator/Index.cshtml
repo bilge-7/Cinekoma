@@ -1,0 +1,70 @@
+@model IEnumerable<Cinekoma.Models.Creator>
+
+@{
+    ViewData["Title"] = "Directors & Studios";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Directors & Studios</h2>
+        <a asp-action="Create" class="btn btn-primary">+ Add New Creator</a>
+    </div>
+
+    <form asp-action="Index" method="get" class="row g-2 mb-4">
+        <div class="col-md-6">
+            <input type="text" name="searchString" value="@ViewData["CurrentFilter"]"
+                   class="form-control" placeholder="Search by name or country..." />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+            @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border text-center py-4">
+            No creators or studios found.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2"
+                                style="background-color: #c5d2ec; border-radius: 0.25rem; padding: 0.5rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+                                <h5 class="card-title mb-0">@item.Name</h5>
+                                <span class="badge" style="background-color: #96a1af; color: #1a2743;">@item.MediaItems.Count works</span>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(item.Country))
+                            {
+                                <p class="text-muted small mb-2">@item.Country</p>
+                            }
+
+                            <p class="card-text small text-secondary flex-grow-1">
+                                @(string.IsNullOrEmpty(item.Bio)
+                                    ? "No biography added yet."
+                                    : (item.Bio.Length > 120 ? item.Bio.Substring(0, 120) + "..." : item.Bio))
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                            <div>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

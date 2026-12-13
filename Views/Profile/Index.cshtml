@@ -12,32 +12,28 @@
 <div class="container mt-5">
 
     <!-- Profile Information -->
-    <div class="card shadow-sm mb-5">
-        <div class="card-header bg-dark text-white d-flex
-                    justify-content-between align-items-center">
+  <!-- Profile Information -->
+<div class="card shadow-sm mb-5 overflow-hidden">
+    <div class="card-header d-flex justify-content-between align-items-center py-3"
+         style="background-color: #798eb9; color: #1a2743;">
+        <h4 class="mb-0">My Profile</h4>
+        <span class="badge bg-dark text-white">Member</span>
+    </div>
 
-            <h4 class="mb-0">My Profile</h4>
+    <div class="card-body p-4"
+         style="background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('/images/profile-bg.jpg'); background-size: cover; background-position: center;">
+        <h4 class="card-title mb-2 text-white">
+            @(Model.FullName ?? Model.UserName)
+        </h4>
 
-            <span class="badge bg-warning text-dark">
-                Member
-            </span>
-        </div>
+       <p class="mb-4" style="color: #ffffff !important;">
+    <strong style="color: #ffffff !important;">Email:</strong> @Model.Email
+</p>
 
-        <div class="card-body">
-            <h4 class="card-title mb-2">
-                @(Model.FullName ?? Model.UserName)
-            </h4>
-
-            <p class="text-muted mb-4">
-                <strong>Email:</strong> @Model.Email
-            </p>
-
-            <div class="d-flex gap-2">
-                <a asp-controller="Media"
-                   asp-action="Index"
-                   class="btn btn-primary">
-                    Browse Catalog
-                </a>
+        <div class="d-flex gap-2">
+            <a asp-controller="Media" asp-action="Index" class="btn btn-primary">
+                Browse Catalog
+            </a>
 
                 <form asp-controller="Account"
                       asp-action="Logout"
@@ -60,17 +56,17 @@
     </p>
 
     <hr />
-
+          <div class="rounded-3 p-4 shadow-sm mb-5"
+     style="background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url('/images/profile-bg.jpg');
+            background-size: cover;
+            background-position: center;">
     @if (!watched.Any())
     {
-        <div class="alert alert-light border text-center py-4">
-            <p class="text-muted mb-3">
+       <div class="p-4 text-center">
+            <p class="mb-3" style="color: #ffffff !important;">
                 You haven't marked any media as watched yet.
             </p>
-
-            <a asp-controller="Media"
-               asp-action="Index"
-               class="btn btn-sm btn-primary">
+            <a asp-controller="Media" asp-action="Index" class="btn btn-primary">
                 Explore Catalog
             </a>
         </div>

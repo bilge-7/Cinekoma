@@ -26,10 +26,13 @@ namespace Cinekoma.Controllers
                 .Include(m => m.Reviews)
                 .AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(searchString))
+            if (string.IsNullOrEmpty(searchString)) // Parametre adın "search" veya "q" ise onu kullan
             {
-                mediaQuery = mediaQuery.Where(m => m.Title.Contains(searchString));
-                ViewBag.CurrentSearch = searchString;
+            }
+            else
+            {
+                var lowerSearch = searchString.Trim().ToLower();
+                mediaQuery = mediaQuery.Where(m => m.Title.ToLower().Contains(lowerSearch));
             }
 
             var mediaList = await mediaQuery.ToListAsync();
